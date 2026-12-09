@@ -1,0 +1,120 @@
+plugins {
+    id 'groovy'
+    id 'java-gradle-plugin'
+    id 'maven-publish'
+    id 'com.gradle.plugin-publish' version '2.1.1'
+    id 'com.azuredoom.hytale-tools' version '1.0.54'
+    id 'com.diffplug.spotless' version '8.1.0'
+    id 'com.gradleup.shadow' version '9.4.2'
+}
+
+hytaleTools {
+    javaVersion = project.java_version as Integer
+    hytaleVersion = project.hytale_version.toString()
+    manifestGroup = project.manifest_group.toString()
+    modId = project.mod_id.toString()
+    modDescription = project.mod_description.toString()
+    modUrl = project.mod_url.toString()
+    mainClass = project.main_class.toString()
+    modCredits = project.mod_author.toString()
+    manifestDependencies = project.manifest_dependencies.toString()
+    manifestOptionalDependencies = project.manifest_opt_dependencies.toString()
+    curseforgeId = project.curseforgeID.toString()
+    disabledByDefault = project.disabled_by_default.toString().toBoolean()
+    includesPack = project.includes_pack.toString().toBoolean()
+    patchline = project.patchline.toString()
+    generateAssetsBinary = false
+    injectServerJavadocsIntoSources = false
+}
+
+configurations {
+    shadowBundle
+    implementation.extendsFrom(shadowBundle)
+}
+
+group = project.group
+version = project.version
+mod_name = project.mod_name
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(java_version)
+    withSourcesJar()
+    withJavadocJar()
+}
+
+repositories {
+    mavenCentral()
+    gradlePluginPortal()
+    maven { url "https://www.cursemaven.com" }
+}
+
+dependencies {
+    implementation localGroovy()
+
+    testImplementation gradleTestKit()
+    testImplementation 'org.spockframework:spock-core:2.4-groovy-4.0'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+test {
+    useJUnitPlatform()
+}
+
+tasks.withType(Test).configureEach {
+    testLogging {
+        events 'passed', 'skipped', 'failed'
+    }
+}
+
+publishing {
+    publications {
+        withType(MavenPublication).configureEach {
+            pom {
+                name = 'Hytale Gradle Plugin'
+                description = 'Reusable Gradle plugin for Hytale mod/plugin development workflows.'
+            }
+        }
+    }
+
+    repositories {
+        maven {
+            name = project.mod_id
+            url = uri(project.maven_url)
+            credentials(PasswordCredentials)
+            authentication {
+                basic(BasicAuthentication)
+            }
+        }
+    }
+}
+
+shadowJar {
+    archiveClassifier.set('')
+    mergeServiceFiles()
+    configurations = [project.configurations.shadowBundle]
+}
+
+tasks.build {
+    dependsOn("spotlessApply", "shadowJar")
+}
+
+tasks.register('publishPluginRelease') {
+    group = 'publishing'
+    description = 'Validates, tests, and publishes the plugin to the Gradle Plugin Portal.'
+    dependsOn 'clean', 'check', 'validatePlugins', 'publishPlugins'
+}
+
+tasks.register('publishEverywhere') {
+    group = 'publishing'
+    description = 'Publishes to both the configured Maven repository and the Gradle Plugin Portal.'
+    dependsOn 'clean', 'check', 'validatePlugins', 'publish', 'publishPlugins'
+}
+
+spotless {
+    groovy {
+        greclipse()
+    }
+    groovyGradle {
+        greclipse()
+    }
+}

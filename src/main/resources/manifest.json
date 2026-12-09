@@ -1,0 +1,25 @@
+{
+    "Group": "Edilan",
+    "Name": "NoHitMod",
+    "Version": "1.1",
+    "Description": "Puts Hytale in a 1 hit setting regardless of your equipment or effects",
+    "Authors": [
+        {
+            "Name": "Edilan"
+        }
+    ],
+    "ServerVersion": ">=0.8.0-pre.8",
+    "Dependencies": {
+        
+    },
+    "OptionalDependencies": {
+        
+    },
+    "DisabledByDefault": false,
+    "Main": "org.nohitmod.plugin.NoHitMod",
+    "IncludesAssetPack": true,
+    "UpdateChecker": {
+        "CurseForge": ""
+    },
+    "Website": ""
+}
